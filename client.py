@@ -2,12 +2,8 @@ import socket
 
 HOST = '127.0.0.1'
 PORT = 12345
-client_id_counter = 1
-
 
 def start_client():
-    global client_id_counter
-
     client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         client.connect((HOST, PORT))
@@ -15,7 +11,6 @@ def start_client():
         print("Сервер не запущен. Сначала запустите server.py")
         return
 
-    # Читаем ответ сервера о подключении
     response = client.recv(1024).decode('utf-8')
     if response.startswith("ОТКАЗ"):
         print(response)
@@ -28,6 +23,18 @@ def start_client():
         client.close()
         return
 
+    try:
+        id_msg = client.recv(1024).decode('utf-8')
+        if id_msg.startswith("CLIENT_ID:"):
+            client_id = id_msg.split(":")[1]
+            print(f"Ваш автоматический ID клиента: {client_id}")
+        else:
+            print("Не удалось получить ID клиента.")
+    except:
+        pass
+
+    record_counter = 1
+
     while True:
         print("\n--- МЕНЮ ---")
         print("1. Записать данные в файл")
@@ -36,7 +43,7 @@ def start_client():
         choice = input("Выберите действие: ").strip()
 
         if choice == '1':
-            print(f"Ваш автоматический ID: {client_id_counter}")
+            print(f"Автоматический ID записи: {record_counter}")
             print("Введите данные в формате: Фамилия Имя Отчество Возраст (через пробел)")
             user_input = input("Ввод: ").strip()
 
@@ -53,7 +60,7 @@ def start_client():
 
             response = client.recv(4096).decode('utf-8')
             print("Ответ сервера:", response)
-            client_id_counter += 1
+            record_counter += 1
 
         elif choice == '2':
             client.sendall("READ".encode('utf-8'))
